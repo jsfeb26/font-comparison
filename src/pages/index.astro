@@ -1,16 +1,640 @@
 ---
+import '../styles/global.css';
 
+const GOOGLE_FONTS_API_KEY = import.meta.env.GOOGLE_FONTS_API_KEY;
 ---
 
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Google Fonts Comparison</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link id="font-link" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&family=Roboto:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+  </head>
+  <body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+      <h1 class="text-3xl font-bold text-center mb-8 text-gray-900">Google Fonts Comparison</h1>
+      
+      <!-- Font Selectors -->
+      <div class="mb-8 bg-white p-6 rounded-lg shadow-sm">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-lg font-semibold text-gray-900">Select Fonts to Compare</h2>
+          <button id="refresh-fonts" class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 text-sm">
+            <span id="refresh-text">Refresh Fonts</span>
+            <span id="loading-text" class="hidden">Loading...</span>
+          </button>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label for="font1-search" class="block text-sm font-medium text-gray-700 mb-2">Font 1</label>
+            <div class="relative">
+              <input 
+                id="font1-search" 
+                type="text" 
+                placeholder="Search fonts... (e.g., Raleway)"
+                value="Raleway"
+                class="w-full p-3 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                autocomplete="off"
+              />
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </div>
+              <div id="font1-dropdown" class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto hidden">
+                <!-- Font options will be populated here -->
+              </div>
+            </div>
+          </div>
+          
+          <div>
+            <label for="font2-search" class="block text-sm font-medium text-gray-700 mb-2">Font 2</label>
+            <div class="relative">
+              <input 
+                id="font2-search" 
+                type="text" 
+                placeholder="Search fonts... (e.g., Figtree)"
+                value="Figtree"
+                class="w-full p-3 pr-10 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                autocomplete="off"
+              />
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+              </div>
+              <div id="font2-dropdown" class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-y-auto hidden">
+                <!-- Font options will be populated here -->
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div id="loading-fonts" class="text-center py-4 text-gray-600 hidden">
+          <div class="inline-flex items-center">
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Loading Google Fonts...
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-side comparison -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Font 1 Column -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+          <div class="bg-gray-100 px-6 py-3 border-b">
+            <h2 id="font1-title" class="text-lg font-semibold text-gray-900">Inter</h2>
+          </div>
+          <div id="scroll-container-1" class="h-[70vh] overflow-y-auto p-6 space-y-8">
+            <div id="font1-samples" class="space-y-8">
+              <!-- Content will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Font 2 Column -->
+        <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+          <div class="bg-gray-100 px-6 py-3 border-b">
+            <h2 id="font2-title" class="text-lg font-semibold text-gray-900">Roboto</h2>
+          </div>
+          <div id="scroll-container-2" class="h-[70vh] overflow-y-auto p-6 space-y-8">
+            <div id="font2-samples" class="space-y-8">
+              <!-- Content will be populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script define:vars={{ GOOGLE_FONTS_API_KEY }}>
+      // Constants
+      const FONTS_CACHE_KEY = 'google-fonts-cache';
+      const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+      const API_KEY = GOOGLE_FONTS_API_KEY;
+
+      let allFonts = [];
+      let selectedFont1 = 'Raleway';
+      let selectedFont2 = 'Figtree';
+
+      const sampleTexts = [
+        {
+          label: 'The Quick Brown Fox',
+          text: 'The quick brown fox jumps over the lazy dog'
+        },
+        {
+          label: 'Lorem Ipsum',
+          text: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.'
+        },
+        {
+          label: 'Numbers & Symbols',
+          text: '1234567890 !@#$%^&*()_+-=[]{}|;:,.<>?'
+        },
+        {
+          label: 'Mixed Case',
+          text: 'Typography & Design Elements for Modern Web Applications'
+        },
+        {
+          label: 'All Caps',
+          text: 'PROFESSIONAL HEADING TEXT'
+        },
+        {
+          label: 'lowercase',
+          text: 'subtle body text for reading'
+        },
+        {
+          label: 'Paragraph',
+          text: 'Web typography is the use of fonts on the World Wide Web. When HTML was first created, font faces and styles were controlled exclusively by the settings of each Web browser. There was no mechanism for individual Web pages to control font display until Netscape introduced the font element in 1995, which was then standardized in the HTML 3.2 specification.'
+        }
+      ];
+
+      const textSizes = [
+        { label: 'Display Large', class: 'text-6xl', px: '60px' },
+        { label: 'Display Medium', class: 'text-5xl', px: '48px' },
+        { label: 'Display Small', class: 'text-4xl', px: '36px' },
+        { label: 'Headline Large', class: 'text-3xl', px: '30px' },
+        { label: 'Headline Medium', class: 'text-2xl', px: '24px' },
+        { label: 'Headline Small', class: 'text-xl', px: '20px' },
+        { label: 'Title Large', class: 'text-lg', px: '18px' },
+        { label: 'Title Medium', class: 'text-base', px: '16px' },
+        { label: 'Title Small', class: 'text-sm', px: '14px' },
+        { label: 'Body Large', class: 'text-base', px: '16px' },
+        { label: 'Body Medium', class: 'text-sm', px: '14px' },
+        { label: 'Body Small', class: 'text-xs', px: '12px' }
+      ];
+
+      // Font Management Functions
+      async function fetchGoogleFonts(force = false) {
+        if (!API_KEY) {
+          console.error('Google Fonts API key not provided');
+          return [];
+        }
+
+        const cachedData = localStorage.getItem(FONTS_CACHE_KEY);
+        const now = Date.now();
+
+        if (!force && cachedData) {
+          try {
+            const { fonts, timestamp } = JSON.parse(cachedData);
+            if (now - timestamp < CACHE_DURATION) {
+              console.log('Using cached Google Fonts data');
+              return fonts;
+            }
+          } catch (e) {
+            console.log('Invalid cache data, fetching fresh');
+          }
+        }
+
+        try {
+          console.log('Fetching Google Fonts from API...');
+          const response = await fetch(`https://www.googleapis.com/webfonts/v1/webfonts?key=${API_KEY}&sort=popularity`);
+          
+          if (!response.ok) {
+            throw new Error(`API request failed: ${response.status}`);
+          }
+
+          const data = await response.json();
+          const fonts = data.items.map(font => ({
+            family: font.family,
+            variants: font.variants.filter(v => v !== 'italic' && !v.includes('italic')).map(v => v === 'regular' ? '400' : v),
+            category: font.category
+          }));
+
+          // Cache the data
+          localStorage.setItem(FONTS_CACHE_KEY, JSON.stringify({
+            fonts,
+            timestamp: now
+          }));
+
+          console.log(`Fetched ${fonts.length} fonts from Google Fonts API`);
+          return fonts;
+        } catch (error) {
+          console.error('Error fetching Google Fonts:', error);
+          return [];
+        }
+      }
+
+      function getFont(fontName) {
+        return allFonts.find(font => font.family === fontName);
+      }
+
+      function loadGoogleFont(font1, font2) {
+        const fontObj1 = getFont(font1);
+        const fontObj2 = getFont(font2);
+        
+        if (!fontObj1 || !fontObj2) {
+          console.warn('Font not found:', font1, font2);
+          return;
+        }
+
+        const weights1 = fontObj1.variants || ['400'];
+        const weights2 = fontObj2.variants || ['400'];
+        
+        const font1Query = `${font1.replace(/\s+/g, '+')}:wght@${weights1.join(';')}`;
+        const font2Query = `${font2.replace(/\s+/g, '+')}:wght@${weights2.join(';')}`;
+        
+        const fontLink = document.getElementById('font-link');
+        fontLink.href = `https://fonts.googleapis.com/css2?family=${font1Query}&family=${font2Query}&display=swap`;
+      }
+
+      function getCommonAndUniqueWeights(font1Name, font2Name) {
+        const font1 = getFont(font1Name);
+        const font2 = getFont(font2Name);
+        
+        const weights1 = font1 ? font1.variants : ['400'];
+        const weights2 = font2 ? font2.variants : ['400'];
+        
+        const common = weights1.filter(w => weights2.includes(w));
+        const unique1 = weights1.filter(w => !weights2.includes(w));
+        const unique2 = weights2.filter(w => !weights1.includes(w));
+        
+        return { common, unique1, unique2 };
+      }
+
+      function generateSamples(fontFamily, containerId) {
+        const container = document.getElementById(containerId);
+        const fontObj = getFont(fontFamily);
+        const weights = fontObj ? fontObj.variants : ['400'];
+        
+        container.innerHTML = '';
+        
+        textSizes.forEach(size => {
+          const sizeSection = document.createElement('div');
+          sizeSection.className = 'space-y-4';
+          
+          const sizeHeader = document.createElement('h3');
+          sizeHeader.className = 'text-sm font-medium text-gray-500 uppercase tracking-wider border-b pb-2';
+          sizeHeader.textContent = `${size.label} (${size.px})`;
+          sizeSection.appendChild(sizeHeader);
+          
+          weights.forEach(weight => {
+            const weightSection = document.createElement('div');
+            weightSection.className = 'space-y-3';
+            
+            const weightLabel = document.createElement('div');
+            weightLabel.className = 'text-xs text-gray-400 font-mono';
+            weightLabel.textContent = `Weight: ${weight}`;
+            weightSection.appendChild(weightLabel);
+            
+            sampleTexts.forEach(sample => {
+              const sampleDiv = document.createElement('div');
+              sampleDiv.className = 'mb-6';
+              
+              const label = document.createElement('div');
+              label.className = 'text-xs text-gray-500 mb-1';
+              label.textContent = sample.label;
+              sampleDiv.appendChild(label);
+              
+              const text = document.createElement('div');
+              text.className = size.class;
+              text.style.fontFamily = `"${fontFamily}", sans-serif`;
+              text.style.fontWeight = weight;
+              text.style.lineHeight = '1.4';
+              text.textContent = sample.text;
+              sampleDiv.appendChild(text);
+              
+              weightSection.appendChild(sampleDiv);
+            });
+            
+            sizeSection.appendChild(weightSection);
+          });
+          
+          container.appendChild(sizeSection);
+        });
+      }
+
+      function generateSideBySideSamples() {
+        const container1 = document.getElementById('font1-samples');
+        const container2 = document.getElementById('font2-samples');
+        
+        container1.innerHTML = '';
+        container2.innerHTML = '';
+        
+        const { common, unique1, unique2 } = getCommonAndUniqueWeights(selectedFont1, selectedFont2);
+        
+        // Generate common weights section
+        if (common.length > 0) {
+          textSizes.forEach(size => {
+            // Create size headers
+            const sizeHeader1 = document.createElement('h3');
+            sizeHeader1.className = 'text-sm font-medium text-gray-500 uppercase tracking-wider border-b pb-2 mb-4';
+            sizeHeader1.textContent = `${size.label} (${size.px})`;
+            container1.appendChild(sizeHeader1);
+            
+            const sizeHeader2 = document.createElement('h3');
+            sizeHeader2.className = 'text-sm font-medium text-gray-500 uppercase tracking-wider border-b pb-2 mb-4';
+            sizeHeader2.textContent = `${size.label} (${size.px})`;
+            container2.appendChild(sizeHeader2);
+            
+            common.forEach(weight => {
+              // Create weight sections for both fonts
+              const weightSection1 = document.createElement('div');
+              weightSection1.className = 'space-y-3 mb-8';
+              
+              const weightSection2 = document.createElement('div');
+              weightSection2.className = 'space-y-3 mb-8';
+              
+              // Weight labels
+              const weightLabel1 = document.createElement('div');
+              weightLabel1.className = 'text-xs text-gray-400 font-mono';
+              weightLabel1.textContent = `Weight: ${weight}`;
+              weightSection1.appendChild(weightLabel1);
+              
+              const weightLabel2 = document.createElement('div');
+              weightLabel2.className = 'text-xs text-gray-400 font-mono';
+              weightLabel2.textContent = `Weight: ${weight}`;
+              weightSection2.appendChild(weightLabel2);
+              
+              // Generate samples for this weight
+              sampleTexts.forEach(sample => {
+                const sampleDiv1 = document.createElement('div');
+                sampleDiv1.className = 'mb-6';
+                
+                const sampleDiv2 = document.createElement('div');
+                sampleDiv2.className = 'mb-6';
+                
+                // Sample labels
+                const label1 = document.createElement('div');
+                label1.className = 'text-xs text-gray-500 mb-1';
+                label1.textContent = sample.label;
+                sampleDiv1.appendChild(label1);
+                
+                const label2 = document.createElement('div');
+                label2.className = 'text-xs text-gray-500 mb-1';
+                label2.textContent = sample.label;
+                sampleDiv2.appendChild(label2);
+                
+                // Sample text
+                const text1 = document.createElement('div');
+                text1.className = size.class;
+                text1.style.fontFamily = `"${selectedFont1}", sans-serif`;
+                text1.style.fontWeight = weight;
+                text1.style.lineHeight = '1.4';
+                text1.textContent = sample.text;
+                sampleDiv1.appendChild(text1);
+                
+                const text2 = document.createElement('div');
+                text2.className = size.class;
+                text2.style.fontFamily = `"${selectedFont2}", sans-serif`;
+                text2.style.fontWeight = weight;
+                text2.style.lineHeight = '1.4';
+                text2.textContent = sample.text;
+                sampleDiv2.appendChild(text2);
+                
+                weightSection1.appendChild(sampleDiv1);
+                weightSection2.appendChild(sampleDiv2);
+              });
+              
+              container1.appendChild(weightSection1);
+              container2.appendChild(weightSection2);
+            });
+          });
+        }
+        
+        // Generate unique weights sections
+        if (unique1.length > 0 || unique2.length > 0) {
+          // Add separator
+          const separator1 = document.createElement('div');
+          separator1.className = 'border-t-2 border-orange-200 pt-8 mt-8';
+          const separatorTitle1 = document.createElement('h2');
+          separatorTitle1.className = 'text-lg font-semibold text-orange-600 mb-6';
+          separatorTitle1.textContent = `${selectedFont1} - Unique Weights`;
+          separator1.appendChild(separatorTitle1);
+          container1.appendChild(separator1);
+          
+          const separator2 = document.createElement('div');
+          separator2.className = 'border-t-2 border-orange-200 pt-8 mt-8';
+          const separatorTitle2 = document.createElement('h2');
+          separatorTitle2.className = 'text-lg font-semibold text-orange-600 mb-6';
+          separatorTitle2.textContent = `${selectedFont2} - Unique Weights`;
+          separator2.appendChild(separatorTitle2);
+          container2.appendChild(separator2);
+          
+          // Generate unique weights for font 1
+          if (unique1.length > 0) {
+            generateUniqueWeightSamples(selectedFont1, unique1, container1);
+          } else {
+            const noUnique = document.createElement('div');
+            noUnique.className = 'text-gray-500 italic text-center py-8';
+            noUnique.textContent = 'No unique weights for this font';
+            container1.appendChild(noUnique);
+          }
+          
+          // Generate unique weights for font 2
+          if (unique2.length > 0) {
+            generateUniqueWeightSamples(selectedFont2, unique2, container2);
+          } else {
+            const noUnique = document.createElement('div');
+            noUnique.className = 'text-gray-500 italic text-center py-8';
+            noUnique.textContent = 'No unique weights for this font';
+            container2.appendChild(noUnique);
+          }
+        }
+      }
+      
+      function generateUniqueWeightSamples(fontFamily, weights, container) {
+        textSizes.slice(0, 6).forEach(size => { // Show fewer sizes for unique weights
+          const sizeSection = document.createElement('div');
+          sizeSection.className = 'space-y-4 mb-6';
+          
+          const sizeHeader = document.createElement('h4');
+          sizeHeader.className = 'text-sm font-medium text-gray-500 uppercase tracking-wider border-b pb-2';
+          sizeHeader.textContent = `${size.label} (${size.px})`;
+          sizeSection.appendChild(sizeHeader);
+          
+          weights.forEach(weight => {
+            const weightSection = document.createElement('div');
+            weightSection.className = 'space-y-3 mb-6';
+            
+            const weightLabel = document.createElement('div');
+            weightLabel.className = 'text-xs text-gray-400 font-mono';
+            weightLabel.textContent = `Weight: ${weight}`;
+            weightSection.appendChild(weightLabel);
+            
+            // Show fewer sample texts for unique weights
+            sampleTexts.slice(0, 3).forEach(sample => {
+              const sampleDiv = document.createElement('div');
+              sampleDiv.className = 'mb-4';
+              
+              const label = document.createElement('div');
+              label.className = 'text-xs text-gray-500 mb-1';
+              label.textContent = sample.label;
+              sampleDiv.appendChild(label);
+              
+              const text = document.createElement('div');
+              text.className = size.class;
+              text.style.fontFamily = `"${fontFamily}", sans-serif`;
+              text.style.fontWeight = weight;
+              text.style.lineHeight = '1.4';
+              text.textContent = sample.text;
+              sampleDiv.appendChild(text);
+              
+              weightSection.appendChild(sampleDiv);
+            });
+            
+            sizeSection.appendChild(weightSection);
+          });
+          
+          container.appendChild(sizeSection);
+        });
+      }
+
+      // Search and dropdown functionality
+      function filterFonts(query) {
+        if (!query.trim()) return allFonts.slice(0, 50); // Show first 50 if no query
+        
+        const lowerQuery = query.toLowerCase();
+        return allFonts.filter(font => 
+          font.family.toLowerCase().includes(lowerQuery)
+        ).slice(0, 50); // Limit to 50 results
+      }
+
+      function populateDropdown(dropdownId, fonts, inputId) {
+        const dropdown = document.getElementById(dropdownId);
+        dropdown.innerHTML = '';
+        
+        if (fonts.length === 0) {
+          const noResults = document.createElement('div');
+          noResults.className = 'p-3 text-gray-500 text-sm';
+          noResults.textContent = 'No fonts found';
+          dropdown.appendChild(noResults);
+          return;
+        }
+
+        fonts.forEach(font => {
+          const option = document.createElement('div');
+          option.className = 'p-3 hover:bg-blue-50 cursor-pointer text-sm border-b last:border-b-0';
+          option.style.fontFamily = `"${font.family}", sans-serif`;
+          option.textContent = font.family;
+          
+          option.addEventListener('click', () => {
+            document.getElementById(inputId).value = font.family;
+            dropdown.classList.add('hidden');
+            
+            if (inputId === 'font1-search') {
+              selectedFont1 = font.family;
+            } else {
+              selectedFont2 = font.family;
+            }
+            
+            updateFonts();
+          });
+          
+          dropdown.appendChild(option);
+        });
+      }
+
+      function setupSearchInput(inputId, dropdownId) {
+        const input = document.getElementById(inputId);
+        const dropdown = document.getElementById(dropdownId);
+        
+        input.addEventListener('input', (e) => {
+          const query = e.target.value;
+          const filteredFonts = filterFonts(query);
+          populateDropdown(dropdownId, filteredFonts, inputId);
+          dropdown.classList.remove('hidden');
+        });
+
+        input.addEventListener('focus', () => {
+          const query = input.value;
+          const filteredFonts = filterFonts(query);
+          populateDropdown(dropdownId, filteredFonts, inputId);
+          dropdown.classList.remove('hidden');
+        });
+
+        // Hide dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+          if (!input.contains(e.target) && !dropdown.contains(e.target)) {
+            dropdown.classList.add('hidden');
+          }
+        });
+      }
+
+      function syncScroll(sourceId, targetId) {
+        const source = document.getElementById(sourceId);
+        const target = document.getElementById(targetId);
+        
+        source.addEventListener('scroll', () => {
+          target.scrollTop = source.scrollTop;
+        });
+      }
+
+      function updateFonts() {
+        document.getElementById('font1-title').textContent = selectedFont1;
+        document.getElementById('font2-title').textContent = selectedFont2;
+        
+        loadGoogleFont(selectedFont1, selectedFont2);
+        
+        setTimeout(() => {
+          generateSideBySideSamples();
+        }, 500);
+      }
+
+      function showLoading(show) {
+        const loadingEl = document.getElementById('loading-fonts');
+        const refreshBtn = document.getElementById('refresh-fonts');
+        const refreshText = document.getElementById('refresh-text');
+        const loadingText = document.getElementById('loading-text');
+        
+        if (show) {
+          loadingEl.classList.remove('hidden');
+          refreshText.classList.add('hidden');
+          loadingText.classList.remove('hidden');
+          refreshBtn.disabled = true;
+        } else {
+          loadingEl.classList.add('hidden');
+          refreshText.classList.remove('hidden');
+          loadingText.classList.add('hidden');
+          refreshBtn.disabled = false;
+        }
+      }
+
+      // Initialize the app
+      async function initializeApp(force = false) {
+        showLoading(true);
+        
+        try {
+          allFonts = await fetchGoogleFonts(force);
+          
+          if (allFonts.length === 0) {
+            console.error('No fonts loaded');
+            return;
+          }
+
+          // Setup search inputs
+          setupSearchInput('font1-search', 'font1-dropdown');
+          setupSearchInput('font2-search', 'font2-dropdown');
+
+          // Set up sync scrolling
+          syncScroll('scroll-container-1', 'scroll-container-2');
+          syncScroll('scroll-container-2', 'scroll-container-1');
+
+          // Update fonts with initial selection
+          updateFonts();
+          
+        } catch (error) {
+          console.error('Failed to initialize app:', error);
+        } finally {
+          showLoading(false);
+        }
+      }
+
+      // Set up refresh button
+      document.getElementById('refresh-fonts').addEventListener('click', () => {
+        initializeApp(true);
+      });
+
+      // Initialize app when page loads
+      document.addEventListener('DOMContentLoaded', () => {
+        initializeApp();
+      });
+    </script>
+  </body>
 </html>

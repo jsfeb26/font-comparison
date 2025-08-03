@@ -40,7 +40,7 @@ Run all commands from the project root:
 - **Weight Matching**: Shows common weights first, then unique weights per font
 - **Sample Text Variations**: Multiple text samples at different sizes
 - **API Caching**: 24-hour localStorage cache for Google Fonts API responses
-- **Dark Mode**: System preference detection with manual toggle
+- **Dark Mode**: Class-based dark mode using Tailwind v4 with system preference detection and manual toggle
 
 ### Environment Variables
 - `GOOGLE_FONTS_API_KEY` - Required for Google Fonts API access
